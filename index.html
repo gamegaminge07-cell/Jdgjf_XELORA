@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>XELORA - Ultimate AI</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XELORA">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/gamegaminge07-cell/LOGO10-3/3c0d94250b3c1a9eb84a68736ab49da552896d64/Screenshot_20261208-082759.png">
+<meta name="theme-color" content="#0f172a">
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent !important; }
+html, body { height: 100%; width: 100%; background: #030712; color: #e2e8f0; font-family: 'Inter', sans-serif; overflow: hidden; }
+input, textarea, button { outline: none !important; appearance: none; -webkit-appearance: none; font-family: inherit; }
+input[type="password"] { -webkit-text-security: disc !important; }
+::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+#app { display: flex; flex-direction: column; height: 100%; width: 100%; position: relative; }
+
+.logo-img { filter: drop-shadow(0 0 10px rgba(56,189,248,0.6)); flex-shrink: 0; object-fit: contain; }
+
+/* ─── SIDEBAR OVERLAY ─── */
+#sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 500; }
+#sidebar-overlay.show { display: block; }
+
+/* ─── SIDEBAR ─── */
+#sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: #0b1120; border-right: 1px solid rgba(56,189,248,0.15); z-index: 600; display: flex; flex-direction: column; transition: left 0.28s cubic-bezier(0.4,0,0.2,1); box-shadow: 5px 0 25px rgba(0,0,0,0.5); }
+#sidebar.open { left: 0; }
+#sidebar-header { padding: 16px; background: #0f172a; border-bottom: 1px solid rgba(56,189,248,0.15); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+#sidebar-header span { font-family: 'Cinzel', serif; font-size: 18px; background: linear-gradient(90deg,#38bdf8,#818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; letter-spacing: 2px; }
+#sidebar-new-btn { margin: 12px; padding: 11px 14px; border-radius: 10px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; flex-shrink: 0; transition: 0.2s; }
+#sidebar-new-btn:active { background: rgba(56,189,248,0.25); }
+#sidebar-history-label { padding: 4px 16px 6px; font-size: 10px; color: #475569; font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; flex-shrink: 0; }
+#sidebar-history { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+.hist-item { padding: 11px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; border: 1px solid transparent; transition: 0.15s; display: flex; align-items: center; gap: 8px; user-select: none; }
+.hist-item:hover, .hist-item.active { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.2); }
+.hist-item.active { border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); }
+.hist-icon { font-size: 14px; flex-shrink: 0; }
+.hist-title { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; font-family: 'Share Tech Mono', monospace; }
+.hist-item.active .hist-title { color: #38bdf8; font-weight: 600; }
+#sidebar-footer { flex-shrink: 0; border-top: 1px solid rgba(56,189,248,0.15); padding: 10px 8px; }
+#sidebar-settings-btn { width: 100%; padding: 11px 14px; border-radius: 10px; background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); color: #a5b4fc; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+#sidebar-settings-btn:active { background: rgba(129,140,248,0.25); }
+
+/* ─── HEADER ─── */
+#top-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #0f172a; border-bottom: 1px solid rgba(56,189,248,0.15); flex-shrink: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-text h1 { font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 2px; background: linear-gradient(90deg,#38bdf8,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; }
+.header-text p { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #818cf8; letter-spacing: 2px; margin-top: 2px; }
+.header-text span { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: #34d399; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+#btn-hamburger { width: 38px; height: 38px; border-radius: 8px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+#btn-hamburger:active { background: rgba(56,189,248,0.3); }
+#btn-header-back { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.3); color: #a78bfa; font-size: 18px; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: none; align-items: center; justify-content: center; transition: 0.2s; }
+#btn-header-back.show { display: flex; }
+#btn-header-back:active { background: rgba(167,139,250,0.3); }
+
+/* ─── HOME ─── */
+#home-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(ellipse at 50% 30%,rgba(56,189,248,0.1) 0%,transparent 60%); }
+#home-screen.hidden { display: none; }
+.home-logo-big { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+.home-logo-big h1 { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 700; letter-spacing: 6px; background: linear-gradient(90deg,#38bdf8,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 15px; }
+.mode-toggle { display: flex; background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.3); border-radius: 50px; padding: 4px; margin-bottom: 20px; width: 100%; max-width: 280px; }
+.mode-toggle button { flex: 1; padding: 10px; border-radius: 50px; border: none; background: transparent; color: #64748b; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.mode-toggle button.active { background: linear-gradient(90deg,#38bdf8,#818cf8); color: #fff; }
+.search-wrap { width: 100%; max-width: 400px; position: relative; }
+#home-search { width: 100%; padding: 15px 50px 15px 20px; border-radius: 50px; border: 1px solid rgba(56,189,248,0.3); background: rgba(15,23,42,0.9); color: #fff; font-size: 14px; }
+#home-search::placeholder { color: #475569; }
+#btn-go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg,#38bdf8,#818cf8); border: none; color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+/* ─── BROWSER ─── */
+#browser-view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+#browser-view.show { display: flex; }
+#browser-nav { display: flex; gap: 8px; padding: 8px 12px; background: #0f172a; border-bottom: 1px solid rgba(56,189,248,0.15); align-items: center; }
+.nav-btns { display: flex; gap: 6px; }
+.nav-btn { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; width: 34px; height: 34px; border-radius: 6px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn:active:not(:disabled) { background: rgba(56,189,248,0.3); }
+#browser-url-bar { flex: 1; padding: 6px 12px; border-radius: 6px; background: rgba(56,189,248,0.05); color: #94a3b8; font-family: 'Share Tech Mono', monospace; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(56,189,248,0.2); }
+#browser-iframe { flex: 1; border: none; width: 100%; background: #fff; }
+
+/* ─── CHAT ─── */
+#chat-view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+#chat-view.show { display: flex; }
+#chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.6; word-wrap: break-word; }
+.user { align-self: flex-end; background: linear-gradient(135deg,#1e3a8a,#312e81); border: 1px solid #3b82f6; color: #fff; border-bottom-right-radius: 2px; }
+.ai { align-self: flex-start; background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.4); color: #e2e8f0; border-bottom-left-radius: 2px; }
+.ai.thinking { font-style: italic; color: #38bdf8; animation: pulseText 1.5s infinite; }
+@keyframes pulseText { 0%,100%{opacity:1;}50%{opacity:0.5;} }
+pre { background: #020617; padding: 10px; border-radius: 6px; overflow-x: auto; margin-top: 8px; border: 1px solid #1e293b; }
+code { color: #38bdf8; font-family: 'Share Tech Mono', monospace; }
+
+/* ─── CHAT BOTTOM ─── */
+#chat-bottom { display: none; padding: 10px 12px; background: #0f172a; border-top: 1px solid rgba(56,189,248,0.15); gap: 8px; align-items: flex-end; flex-direction: column; }
+#chat-bottom.show { display: flex; }
+#img-preview-wrap { display: none; width: 100%; align-items: center; gap: 8px; background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.3); border-radius: 8px; padding: 6px 10px; }
+#img-preview-wrap.show { display: flex; }
+#img-preview { height: 44px; width: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #38bdf8; }
+#img-preview-name { font-size: 11px; color: #94a3b8; font-family: 'Share Tech Mono', monospace; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btn-clear-img { background: transparent; border: none; color: #ef4444; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.chat-input-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+#btn-attach-img { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; width: 42px; height: 45px; border-radius: 10px; font-size: 20px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+#btn-attach-img.has-img { background: rgba(52,211,153,0.2); border-color: rgba(52,211,153,0.5); color: #34d399; }
+#chat-input { flex: 1; padding: 12px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); background: rgba(15,23,42,0.9); color: #fff; font-size: 14px; resize: none; min-height: 45px; max-height: 120px; }
+#btn-send { background: linear-gradient(135deg,#38bdf8,#818cf8); color: #fff; border: none; width: 45px; height: 45px; border-radius: 10px; font-size: 20px; cursor: pointer; flex-shrink: 0; }
+#btn-send:disabled { opacity: 0.5; }
+#img-input, #camera-input, #file-input { display: none; }
+
+/* ─── FILE PREVIEW ─── */
+#file-preview-wrap { display: none; width: 100%; align-items: center; gap: 8px; background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.3); border-radius: 8px; padding: 6px 10px; }
+#file-preview-wrap.show { display: flex; }
+#file-preview-ic { font-size: 22px; }
+#file-preview-name { font-size: 12px; color: #94a3b8; font-family: 'Share Tech Mono', monospace; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btn-clear-file { background: transparent; border: none; color: #ef4444; font-size: 18px; cursor: pointer; padding: 0 4px; }
+
+/* ─── ATTACH MENU ─── */
+#attach-menu-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: 1500; }
+#attach-menu-overlay.show { display: block; }
+#attach-menu { display: none; position: fixed; left: 12px; right: 12px; bottom: 90px; background: #0f172a; border: 1px solid rgba(56,189,248,0.3); border-radius: 14px; padding: 8px; z-index: 1501; box-shadow: 0 -10px 30px rgba(0,0,0,0.8); }
+#attach-menu.show { display: block; animation: attachUp 0.18s ease; }
+@keyframes attachUp { from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);} }
+.attach-opt { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: transparent; border: none; border-radius: 10px; cursor: pointer; text-align: left; color: #94a3b8; transition: background 0.15s; }
+.attach-opt:active { background: rgba(56,189,248,0.1); color: #38bdf8; }
+.attach-ic { font-size: 24px; width: 34px; text-align: center; }
+.attach-tx { display: flex; flex-direction: column; gap: 2px; }
+.attach-tx b { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #e2e8f0; }
+.attach-tx small { font-size: 11px; color: #475569; }
+
+/* ─── TOKEN BAR ─── */
+#token-bar-wrap { display: none; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(15,23,42,0.8); border: 1px solid rgba(56,189,248,0.2); border-radius: 8px; }
+#token-bar-wrap.show { display: flex; }
+.single-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(56,189,248,0.5); transition: 0.3s; }
+.single-dot.green  { background:#34d399;box-shadow:0 0 10px #34d399;border-color:#34d399; }
+.single-dot.yellow { background:#fbbf24;box-shadow:0 0 10px #fbbf24;border-color:#fbbf24; }
+.single-dot.orange { background:#f97316;box-shadow:0 0 10px #f97316;border-color:#f97316; }
+.single-dot.red    { background:#ef4444;box-shadow:0 0 12px #ef4444;border-color:#ef4444;animation:pulseBrain 1s infinite; }
+@keyframes pulseBrain { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(0.85);} }
+#btn-reset-token { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+#btn-reset-token:active { background: rgba(56,189,248,0.4); }
+
+/* ─── SETTINGS ─── */
+#settings-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+#settings-modal.show { display: flex; }
+.sbox { background: #0f172a; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; width: 100%; max-width: 360px; padding: 20px; max-height: 85vh; overflow-y: auto; }
+.sbox-title { font-family: 'Cinzel', serif; font-size: 14px; color: #38bdf8; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(56,189,248,0.2); }
+.stabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid rgba(56,189,248,0.2); margin-bottom: 15px; }
+.stab { flex: 1; min-width: 50%; padding: 10px; background: transparent; border: none; color: #64748b; font-weight: bold; font-size: 11px; cursor: pointer; border-bottom: 2px solid transparent; font-family: 'Share Tech Mono', monospace; }
+.stab.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+.scontent { display: none; }
+.scontent.active { display: block; }
+.slist { list-style: none; margin-bottom: 10px; }
+.sitem { display: flex; justify-content: space-between; align-items: center; background: rgba(56,189,248,0.05); padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(56,189,248,0.1); }
+.sitem.on { border-color: #38bdf8; background: rgba(56,189,248,0.15); }
+.sinfo { flex: 1; overflow: hidden; }
+.skey { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: #e2e8f0; }
+.sbadge { font-size: 10px; color: #38bdf8; margin-left: 5px; font-weight: bold; }
+.sactions { display: flex; gap: 5px; }
+.sbtn { background: transparent; border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; padding: 5px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+.sdel { background: #b91c1c; color: #fff; border: none; padding: 5px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+.sadd { width: 100%; padding: 10px; border-radius: 8px; border: 1px dashed rgba(56,189,248,0.4); background: transparent; color: #38bdf8; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+.sclose { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.3); background: transparent; color: #38bdf8; cursor: pointer; margin-top: 15px; }
+.sarea { display: none; flex-direction: column; gap: 8px; margin-bottom: 10px; background: #020617; padding: 10px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.2); }
+.sarea.show { display: flex; }
+.sinput { padding: 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.3); background: #0f172a; color: #fff; font-size: 12px; }
+.ssave { padding: 10px; border-radius: 6px; border: none; background: linear-gradient(135deg,#38bdf8,#818cf8); color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
+
+/* ─── CONFIRM ─── */
+#confirm-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+#confirm-modal.show { display: flex; }
+.cbox { background: #0f172a; border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 20px; width: 100%; max-width: 280px; }
+#confirm-msg { font-size: 13px; color: #e2e8f0; margin-bottom: 15px; display: block; white-space: pre-wrap; }
+.cbtns { display: flex; gap: 8px; }
+.cbtn-no  { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.3); background: transparent; color: #94a3b8; cursor: pointer; }
+.cbtn-yes { flex: 1; padding: 10px; border-radius: 6px; border: none; background: linear-gradient(135deg,#38bdf8,#818cf8); color: #fff; font-weight: bold; cursor: pointer; }
+
+/* ─── LOCK ─── */
+#lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #030712; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+#lock-screen.hidden { display: none; }
+.lock-logo { text-align: center; margin-bottom: 30px; }
+.lock-logo h1 { font-family: 'Cinzel', serif; font-size: 32px; letter-spacing: 6px; background: linear-gradient(90deg,#38bdf8,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 15px; }
+.lock-form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 280px; }
+.lock-form input { padding: 15px; border-radius: 50px; border: 1px solid rgba(56,189,248,0.3); background: #0f172a; color: #fff; text-align: center; font-size: 14px; letter-spacing: 2px; font-family: 'Share Tech Mono', monospace; }
+.lock-form button { padding: 15px; border-radius: 50px; border: none; background: linear-gradient(135deg,#38bdf8,#818cf8); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 0 15px rgba(56,189,248,0.5); }
+
+/* ─── PWA INSTALL BANNER ─── */
+#pwa-banner { display: none; position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 9998; background: #0f172a; border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 14px 16px; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.7); }
+#pwa-banner.show { display: flex; }
+#pwa-banner .pwa-title { font-family: 'Cinzel', serif; font-size: 13px; background: linear-gradient(90deg,#38bdf8,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; }
+#pwa-banner .pwa-sub { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #64748b; margin-top: 2px; }
+#pwa-install-btn { background: linear-gradient(135deg,#38bdf8,#818cf8); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; font-family: 'Share Tech Mono', monospace; flex-shrink: 0; }
+#pwa-dismiss-btn { background: transparent; border: none; color: #475569; font-size: 20px; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<script>
+var LOGO_URL = 'https://raw.githubusercontent.com/gamegaminge07-cell/LOGO10-3/3c0d94250b3c1a9eb84a68736ab49da552896d64/Screenshot_20261208-082759.png';
+</script>
+
+<!-- LOCK -->
+<div id="lock-screen">
+  <div class="lock-logo">
+    <img class="logo-img" id="logo-lock" src="" width="100" height="100" alt="XELORA">
+    <h1>XELORA</h1>
+  </div>
+  <form class="lock-form" id="form-lock">
+    <input type="password" id="pass-input" placeholder="PASSWORD" required autocomplete="off">
+    <button type="submit">MASUK</button>
+  </form>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebar-overlay"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <img class="logo-img" id="logo-sidebar" src="" width="40" height="40" alt="X">
+    <span>XELORA</span>
+  </div>
+  <button id="sidebar-new-btn">✚ &nbsp;Obrolan Baru</button>
+  <div id="sidebar-history-label">RIWAYAT</div>
+  <div id="sidebar-history"></div>
+  <div id="sidebar-footer">
+    <button id="sidebar-settings-btn">⚙️ &nbsp;Pengaturan</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div id="top-header">
+    <div class="header-left">
+      <button id="btn-hamburger">☰</button>
+      <button id="btn-header-back" title="Kembali">←</button>
+      <img class="logo-img" id="logo-header" src="" width="40" height="40" alt="X">
+      <div class="header-text">
+        <h1>XELORA</h1>
+        <p>NEURAL INTELLIGENCE</p>
+        <span>● ONLINE</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div id="token-bar-wrap" title="Status Token">
+        <div class="single-dot" id="brain-indicator"></div>
+        <button id="btn-reset-token" title="Reset Token">↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home-screen">
+    <div class="home-logo-big">
+      <img class="logo-img" id="logo-home" src="" width="130" height="130" alt="XELORA">
+      <h1>XELORA</h1>
+    </div>
+    <div class="mode-toggle">
+      <button id="btn-mode-search" class="active">🔍 Cari</button>
+      <button id="btn-mode-ai">🔥 Xelora.ai</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="home-search" placeholder="Cari atau ketik URL...">
+      <button id="btn-go">»</button>
+    </div>
+  </div>
+
+  <!-- BROWSER -->
+  <div id="browser-view">
+    <div id="browser-nav">
+      <div class="nav-btns">
+        <button class="nav-btn" id="btn-nav-back" disabled>←</button>
+        <button class="nav-btn" id="btn-nav-forward" disabled>→</button>
+        <button class="nav-btn" id="btn-nav-refresh">↻</button>
+      </div>
+      <div id="browser-url-bar">Memuat...</div>
+    </div>
+    <iframe id="browser-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"></iframe>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-view">
+    <div id="chat-box">
+      <div class="msg ai">Halo, saya Xelora. Ada yang bisa saya bantu? ✨</div>
+    </div>
+  </div>
+
+  <!-- CHAT BOTTOM -->
+  <div id="chat-bottom">
+    <div id="file-preview-wrap">
+      <span id="file-preview-ic">📄</span>
+      <span id="file-preview-name"></span>
+      <button id="btn-clear-file">✕</button>
+    </div>
+    <div id="img-preview-wrap">
+      <img id="img-preview" src="" alt="preview">
+      <span id="img-preview-name"></span>
+      <button id="btn-clear-img">✕</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="file" id="img-input" accept="image/*">
+      <input type="file" id="camera-input" accept="image/*" capture="environment">
+      <input type="file" id="file-input" accept="*/*">
+      <button id="btn-attach-img" title="Lampirkan">+</button>
+      <textarea id="chat-input" placeholder="Ketik pesan untuk Xelora..." rows="1"></textarea>
+      <button id="btn-send">»</button>
+    </div>
+  </div>
+</div>
+
+<!-- ATTACH MENU -->
+<div id="attach-menu-overlay"></div>
+<div id="attach-menu">
+  <button class="attach-opt" data-type="camera">
+    <span class="attach-ic">📷</span>
+    <span class="attach-tx"><b>Kamera</b><small>Ambil foto langsung</small></span>
+  </button>
+  <button class="attach-opt" data-type="gallery">
+    <span class="attach-ic">🖼️</span>
+    <span class="attach-tx"><b>Galeri / Foto</b><small>Pilih dari penyimpanan</small></span>
+  </button>
+  <button class="attach-opt" data-type="file">
+    <span class="attach-ic">📁</span>
+    <span class="attach-tx"><b>File</b><small>PDF, dokumen, teks, dll.</small></span>
+  </button>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings-modal">
+  <div class="sbox">
+    <div class="sbox-title">⚙️ PENGATURAN</div>
+    <div class="stabs">
+      <button class="stab active" id="stab-key">🔑 KEY</button>
+      <button class="stab" id="stab-model">🤖 MODEL</button>
+      <button class="stab" id="stab-profil">👤 PROFIL</button>
+      <button class="stab" id="stab-prompt">📝 PROMPT</button>
+    </div>
+    <div class="scontent active" id="sc-key">
+      <ul class="slist" id="key-list"></ul>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="sadd" id="btn-info-key" style="margin-bottom:0;flex:1;border-style:solid;">❓ Cara Dapet Key</button>
+        <button class="sadd" id="btn-open-groq" style="margin-bottom:0;flex:1;border-style:solid;">🌐 Buka Groq</button>
+      </div>
+      <button class="sadd" id="btn-add-key">+ TAMBAH API KEY</button>
+      <div class="sarea" id="area-key">
+        <input class="sinput" type="text" id="new-key" placeholder="gsk_..." autocomplete="off">
+        <button class="ssave" id="btn-save-key">SIMPAN</button>
+      </div>
+    </div>
+    <div class="scontent" id="sc-model">
+      <div id="model-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <div style="background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:10px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#38bdf8;margin-bottom:8px;">CUSTOM MODEL ID</div>
+        <div style="display:flex;gap:8px;">
+          <input class="sinput" type="text" id="custom-model" placeholder="openai/gpt-oss-120b" style="flex:1;">
+          <button class="ssave" id="btn-custom-model">PAKAI</button>
+        </div>
+      </div>
+    </div>
+    <div class="scontent" id="sc-profil">
+      <ul class="slist" id="profil-list"></ul>
+      <button class="sadd" id="btn-add-profil">+ TAMBAH PROFIL</button>
+      <div class="sarea" id="area-profil">
+        <input class="sinput" type="text" id="new-profil-name" placeholder="Nama Profil">
+        <button class="ssave" id="btn-save-profil">SIMPAN PROFIL</button>
+      </div>
+    </div>
+    <div class="scontent" id="sc-prompt">
+      <ul class="slist" id="prompt-list"></ul>
+      <button class="sadd" id="btn-add-prompt">+ TAMBAH PROMPT</button>
+      <div class="sarea" id="area-prompt">
+        <textarea class="sinput" id="new-prompt-text" placeholder="Isi aturan sistem di sini..." style="resize:none;height:80px;"></textarea>
+        <button class="ssave" id="btn-save-prompt">SIMPAN PROMPT</button>
+      </div>
+    </div>
+    <button class="sclose" id="btn-close-settings">TUTUP</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-modal">
+  <div class="cbox">
+    <span id="confirm-msg"></span>
+    <div class="cbtns">
+      <button class="cbtn-no" id="btn-no">BATAL</button>
+      <button class="cbtn-yes" id="btn-yes">OKE</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div id="pwa-banner">
+  <img src="" id="pwa-logo" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;">
+  <div style="flex:1;">
+    <div class="pwa-title">XELORA</div>
+    <div class="pwa-sub">Install sebagai aplikasi</div>
+  </div>
+  <button id="pwa-install-btn">Install</button>
+  <button id="pwa-dismiss-btn">✕</button>
+</div>
+
+<!-- Set semua logo -->
+<script>
+(function(){
+  var ids=['logo-lock','logo-sidebar','logo-header','logo-home','pwa-logo'];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i]);
+    if(el)el.src=LOGO_URL;
+  }
+})();
+</script>
+
+<!-- SW + Install Prompt -->
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(r){console.log('SW ok:',r.scope);})
+      .catch(function(e){console.log('SW err:',e);});
+  });
+}
+
+var deferredPrompt=null;
+var pwaBanner     =document.getElementById('pwa-banner');
+var pwaInstallBtn =document.getElementById('pwa-install-btn');
+var pwaDismissBtn =document.getElementById('pwa-dismiss-btn');
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  if(pwaBanner)pwaBanner.classList.add('show');
+});
+
+if(pwaInstallBtn){
+  pwaInstallBtn.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      if(pwaBanner)pwaBanner.classList.remove('show');
+      deferredPrompt=null;
+    });
+  });
+}
+if(pwaDismissBtn){
+  pwaDismissBtn.addEventListener('click',function(){
+    if(pwaBanner)pwaBanner.classList.remove('show');
+  });
+}
+window.addEventListener('appinstalled',function(){
+  if(pwaBanner)pwaBanner.classList.remove('show');
+  deferredPrompt=null;
+});
+</script>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
